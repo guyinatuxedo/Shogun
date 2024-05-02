@@ -1201,11 +1201,11 @@ After that, we see there is a for loop with no exit condition in the `"for state
 So, this is the first part of the "Malloc Allocation" Outer Loop, which in itself is a while loop. Effectively, this loop will iterate through all of the chunks in the unsorted bin, removing and processing them one by one (assuming in the middle of a loop iteration it doesn't find a chunk it can allocate, in which case the loop will end). Starting off, we see it will take a chunk (starting with the `bk` end of the "unsorted bin main chunk"). It will get its chunksize, and also a ptr to its next adjacent chunk.
 
 Proceeding that, it will run a series of checks:
-    *    Is the size of the unsorted bin chunk less than `CHUNK_HDR_SZ`?
-    *    Is the size of the next adjacent chunk to the unsorted bin chunk less than `CHUNK_HDR_SZ`
-    *    Is the previous size of the next adjacent chunk equal to the size of the current unsorted bin chunk?
-    *    Is the fwd ptr (doubly linked list) of the `bk` ptr of the current unsorted bin chunk equal to the current unsorted bin chunk? (`victim->bk->fd == victim`)
-    *    Is the previous in use bit of the next adjacent chunk in memory to the current unsorted bin chunk set?
+*   Is the size of the unsorted bin chunk less than `CHUNK_HDR_SZ`?
+*   Is the size of the next adjacent chunk to the unsorted bin chunk less than `CHUNK_HDR_SZ`
+*   Is the previous size of the next adjacent chunk equal to the size of the current unsorted bin chunk?
+*   Is the fwd ptr (doubly linked list) of the `bk` ptr of the current unsorted bin chunk equal to the current unsorted bin chunk? (`victim->bk->fd == victim`)
+*   Is the previous in use bit of the next adjacent chunk in memory to the current unsorted bin chunk set?
 
 Also, that tcache stuff we see after the loop. Similar to what we've seen before, in this loop we'll see spots where the tcache can have chunks put into it. That is effectively checking did it insert a chunk into the tcache of a size we need, and if so, just allocate it:
 
@@ -1518,7 +1518,7 @@ This is the last part of the "Unsorted Bin Loop":
 
 #### Large Bin Allocation
 
-So this is the first piece of code that runs after the "Unsorted Bin Loop". Here it will attempt to allocate a chunk from the large bin. It will first check if the needed chunk size is large enough to be in the large bin. Then it will check if the corresponding large bin for the chunk size is either too empty, or the largest chunk in that large bin is too small (since unlike every other binning mechanism, an individual large bin can store chunks of a variable size).
+So this is the first piece of code that runs after the "Unsorted Bin Loop". Here it will attempt to allocate a chunk from the large bin. It will first check if the needed chunk size is large enough to be in the large bin. Then it will check if the corresponding large bin for the chunk size is either empty, or the largest chunk in that large bin is too small (since unlike every other binning mechanism, an individual large bin can store chunks of a variable size).
 
 Assuming those conditions are met, it will go forward with allocating from the large bin. It will iterate through the large bin's skip list, looking for a chunk that is at least the same size as the needed chunk size, if not larger (`while (((unsigned long) (size = chunksize (victim)) < (unsigned long) (nb)))`). Once it finds a unique chunk size, it will move forward with allocating a chunk with that size. If there are multiple chunks with that size, it will grab the next chunk after the chunk it found in the skip list (`if (victim != last (bin) && chunksize_nomask (victim) == chunksize_nomask (victim->fd))`). It does this so it doesn't have to update the skip list with the removal of this chunk. Then it will unlink the chunk, and calculate how much more space the chunk being allocated has in comparison to the needed space. If it is large enough (`/* Split */\nelse`), it will split off a piece of the chunk that is large enough, and use that for the allocation. The remainder will be made into a new freed chunk, and inserted into the unsorted bin. This does not deal with `av->last_remainder`:
 
