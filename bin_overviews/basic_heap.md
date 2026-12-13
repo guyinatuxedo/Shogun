@@ -25,9 +25,9 @@ So, take a look at this code:
 void main(void) {
     char *ptr0, *ptr1, *ptr2;
 
-    ptr0 = malloc(0x450);
-    ptr1 = malloc(0x450);
-    ptr2 = malloc(0x450);
+    ptr0 = malloc(0x40);
+    ptr1 = malloc(0x40);
+    ptr2 = malloc(0x40);
 
     puts("I have three malloc chunks!");
 
